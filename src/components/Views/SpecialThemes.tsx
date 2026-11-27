@@ -211,7 +211,7 @@ const SpecialThemes = () => {
       >
         <div>
           <h1 style={{ margin: 0, fontSize: 24 }}>Temas especiales</h1>
-          <p style={{ margin: "8px 0 0", color: c.muted || "#94a3b8", fontSize: 14 }}>
+          <p style={{ margin: "8px 0 0", color: c.textMuted || "#94a3b8", fontSize: 14 }}>
             Solo los temas creados y activados aquí aparecen en Aycoro. Como
             máximo uno activo a la vez.
           </p>
@@ -236,7 +236,7 @@ const SpecialThemes = () => {
       </div>
 
       {loading ? (
-        <div style={{ padding: 40, textAlign: "center", color: c.muted }}>
+        <div style={{ padding: 40, textAlign: "center", color: c.textMuted }}>
           Cargando…
         </div>
       ) : rows.length === 0 ? (
@@ -295,7 +295,7 @@ const SpecialThemes = () => {
                       {row.isEnabled ? "Activo" : "Inactivo"}
                     </span>
                   </div>
-                  <div style={{ marginTop: 6, fontSize: 13, color: c.muted }}>
+                  <div style={{ marginTop: 6, fontSize: 13, color: c.textMuted }}>
                     Identificador: <code>{row.key}</code>
                   </div>
                   {row.description ? (
@@ -307,7 +307,7 @@ const SpecialThemes = () => {
                     style={{
                       marginTop: 10,
                       fontSize: 12,
-                      color: c.muted,
+                      color: c.textMuted,
                       display: "flex",
                       gap: 16,
                       flexWrap: "wrap",
@@ -404,7 +404,7 @@ const SpecialThemes = () => {
                 </select>
               </label>
             ) : (
-              <div style={{ marginBottom: 12, fontSize: 13, color: c.muted }}>
+              <div style={{ marginBottom: 12, fontSize: 13, color: c.textMuted }}>
                 Identificador: <code>{formKey}</code> (inmutable)
               </div>
             )}
