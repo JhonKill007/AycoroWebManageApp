@@ -104,6 +104,36 @@ export const ROLE_PERMISSIONS_CATALOG: RolePermissionItem[] = [
     description: "Aprobar/rechazar contenido",
   },
   {
+    id: "p25",
+    group: "Configuraciones / Aspecto",
+    label: "Ver Aspecto",
+    description: "Acceso a la sección Aspecto (configuraciones visuales)",
+  },
+  {
+    id: "p26",
+    group: "Configuraciones / Aspecto",
+    label: "Ver temas especiales",
+    description: "Consultar lista, detalle y tema especial activo",
+  },
+  {
+    id: "p27",
+    group: "Configuraciones / Aspecto",
+    label: "Crear temas especiales",
+    description: "Registrar un tema especial (no implica activarlo)",
+  },
+  {
+    id: "p28",
+    group: "Configuraciones / Aspecto",
+    label: "Editar temas especiales",
+    description: "Modificar nombre, descripción y prioridad de temas existentes",
+  },
+  {
+    id: "p29",
+    group: "Configuraciones / Aspecto",
+    label: "Activar/desactivar temas especiales",
+    description: "Activar o desactivar el tema especial global (máximo uno activo)",
+  },
+  {
     id: "p12",
     group: "Sistema",
     label: "Cambiar configuración",

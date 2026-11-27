@@ -24,6 +24,16 @@ export const Permissions = Object.freeze({
   VAULT_CREATE_SECRET: "p23",
   /** Consulta del historial UserActivityLog de un usuario. Independiente de VIEW_USERS. */
   VIEW_USER_ACTIVITY_HISTORY: "p24",
+  /** Acceso a la sección Configuraciones → Aspecto. Independiente de MANAGE_SETTINGS. */
+  MANAGE_APPEARANCE_VIEW: "p25",
+  /** Ver lista, detalle y tema especial activo. */
+  MANAGE_SPECIAL_THEMES_VIEW: "p26",
+  /** Crear temas especiales (no implica activarlos). */
+  MANAGE_SPECIAL_THEMES_CREATE: "p27",
+  /** Editar metadatos de temas especiales existentes. */
+  MANAGE_SPECIAL_THEMES_EDIT: "p28",
+  /** Activar o desactivar el tema especial global. */
+  MANAGE_SPECIAL_THEMES_ACTIVATE: "p29",
 });
 
 export type Permission = (typeof Permissions)[keyof typeof Permissions];
@@ -53,6 +63,8 @@ export const getDefaultAllowedRoute = (granted: string[] | undefined) => {
     [Permissions.MANAGE_ADMINS, "/settings"],
     [Permissions.DANGER_ZONE, "/settings"],
     [Permissions.VAULT_ACCESS, "/settings"],
+    [Permissions.MANAGE_APPEARANCE_VIEW, "/settings/appearance"],
+    [Permissions.MANAGE_SPECIAL_THEMES_VIEW, "/settings/appearance/special-themes"],
     [Permissions.VIEW_ERROR_LOGS, "/logs"],
     [Permissions.VIEW_SESSION_LOGS, "/session"],
   ];

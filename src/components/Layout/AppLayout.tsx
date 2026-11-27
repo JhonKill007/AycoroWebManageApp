@@ -148,13 +148,28 @@ const NAV_ITEMS: any[] = [
         navigate: "/security/blocked-email-domains",
         permissions: [Permissions.MANAGE_SETTINGS],
       },
+    ],
+  },
+  {
+    section: "Configuraciones",
+    items: [
       {
-        id: "special-themes",
-        label: "Temas especiales",
-        emoji: "🇩🇴",
+        id: "appearance",
+        label: "Aspecto",
+        emoji: "🎨",
         badge: null,
-        navigate: "/special-themes",
-        permissions: [Permissions.MANAGE_SETTINGS],
+        navigate: "/settings/appearance",
+        permissions: [Permissions.MANAGE_APPEARANCE_VIEW],
+        children: [
+          {
+            id: "special-themes",
+            label: "Temas especiales",
+            emoji: "🎇",
+            badge: null,
+            navigate: "/settings/appearance/special-themes",
+            permissions: [Permissions.MANAGE_SPECIAL_THEMES_VIEW],
+          },
+        ],
       },
     ],
   },
@@ -218,7 +233,13 @@ type SearchHit = {
 };
 
 // ─── Utils ─────────────────────────────────────────────────────────────
-const ALL_ITEMS = NAV_ITEMS.flatMap((s) => s.items).sort(
+const flattenNavItems = (items: any[]): any[] =>
+  items.flatMap((item) => [
+    item,
+    ...(Array.isArray(item.children) ? flattenNavItems(item.children) : []),
+  ]);
+
+const ALL_ITEMS = flattenNavItems(NAV_ITEMS.flatMap((s) => s.items)).sort(
   (a, b) => b.navigate.length - a.navigate.length,
 );
 
@@ -912,20 +933,27 @@ export default function AycoroAdminNav() {
   const updatedNavItems = NAV_ITEMS.map((section) => ({
     ...section,
     items: section.items
-      .filter((item: any) =>
-        canAny(...item.permissions) ||
-        (item.id === "settings" && isSuperAdmin),
-      )
       .map((item: any) => {
+        const selfVisible =
+          canAny(...item.permissions) ||
+          (item.id === "settings" && isSuperAdmin);
+        if (!selfVisible) {
+          return null;
+        }
+        const children = Array.isArray(item.children)
+          ? item.children.filter((child: any) => canAny(...child.permissions))
+          : undefined;
+        let next = children ? { ...item, children } : { ...item };
         if (item.id === "reports" || item.id === "moderation") {
-          return {
-            ...item,
+          next = {
+            ...next,
             badge: reports > 0 ? String(reports) : null,
             alert: reports > 0,
           };
         }
-        return item;
-      }),
+        return next;
+      })
+      .filter(Boolean),
   })).filter((section) => section.items.length > 0);
 
   return (
@@ -1108,9 +1136,9 @@ export default function AycoroAdminNav() {
                 </div>
               )}
               {(section.items as any[]).map((item) => (
+                <div key={item.id}>
                 <div
-                  key={item.id}
-                  className={`nav-item${active === item.id ? " active" : ""}`}
+                  className={`nav-item${active === item.id || (Array.isArray(item.children) && item.children.some((ch: any) => ch.id === active)) ? " active" : ""}`}
                   onClick={() => {
                     navigate(item.navigate);
                     setMobileMenuOpen(false);
@@ -1130,8 +1158,8 @@ export default function AycoroAdminNav() {
                       <span
                         style={{
                           fontSize: "13px",
-                          fontWeight: active === item.id ? "700" : "500",
-                          color: active === item.id ? c.accent : c.text,
+                          fontWeight: active === item.id || (Array.isArray(item.children) && item.children.some((ch: any) => ch.id === active)) ? "700" : "500",
+                          color: active === item.id || (Array.isArray(item.children) && item.children.some((ch: any) => ch.id === active)) ? c.accent : c.text,
                           whiteSpace: "nowrap",
                           transition: "color 0.15s",
                         }}
@@ -1172,6 +1200,41 @@ export default function AycoroAdminNav() {
                       }}
                     />
                   )}
+                </div>
+                {Array.isArray(item.children) &&
+                  item.children.length > 0 &&
+                  (!collapsed || isMobile) &&
+                  item.children.map((child: any) => (
+                    <div
+                      key={child.id}
+                      className={`nav-item${active === child.id ? " active" : ""}`}
+                      onClick={() => {
+                        navigate(child.navigate);
+                        setMobileMenuOpen(false);
+                      }}
+                      style={{
+                        marginLeft: 14,
+                        paddingLeft: 10,
+                        justifyContent: "flex-start",
+                      }}
+                    >
+                      <span
+                        style={{ fontSize: "16px", flexShrink: 0, lineHeight: 1 }}
+                      >
+                        {child.emoji}
+                      </span>
+                      <span
+                        style={{
+                          fontSize: "12px",
+                          fontWeight: active === child.id ? "700" : "500",
+                          color: active === child.id ? c.accent : c.text,
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        {child.label}
+                      </span>
+                    </div>
+                  ))}
                 </div>
               ))}
             </div>

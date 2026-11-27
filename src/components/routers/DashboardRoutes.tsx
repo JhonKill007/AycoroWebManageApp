@@ -1,8 +1,9 @@
-import { Route } from "react-router-dom";
+import { Navigate, Route } from "react-router-dom";
 import AppLayout from "../Layout/AppLayout";
 import AccountAdmin from "../Views/AccountAdmin";
 import Analytics from "../Views/Analytics";
 import Audit from "../Views/Audit";
+import Appearance from "../Views/Appearance";
 import BlockedEmailDomains from "../Views/BlockedEmailDomains";
 import SpecialThemes from "../Views/SpecialThemes";
 import CaseDetails from "../Views/CaseDetails";
@@ -104,8 +105,17 @@ const DashboardRoutes = () => {
           <Route element={<PermissionRoute anyOf={[Permissions.MANAGE_SETTINGS, Permissions.MANAGE_ADMINS, Permissions.DANGER_ZONE, Permissions.VAULT_ACCESS]} allowSuperAdmin />}><Route path="/settings" element={<Settings />} /></Route>
           <Route element={<PermissionRoute anyOf={[Permissions.MANAGE_SETTINGS]} />}>
             <Route path="/security/blocked-email-domains" element={<BlockedEmailDomains />} />
-            <Route path="/special-themes" element={<SpecialThemes />} />
           </Route>
+          <Route element={<PermissionRoute anyOf={[Permissions.MANAGE_APPEARANCE_VIEW]} />}>
+            <Route path="/settings/appearance" element={<Appearance />} />
+          </Route>
+          <Route element={<PermissionRoute anyOf={[Permissions.MANAGE_SPECIAL_THEMES_VIEW]} />}>
+            <Route path="/settings/appearance/special-themes" element={<SpecialThemes />} />
+          </Route>
+          <Route
+            path="/special-themes"
+            element={<Navigate to="/settings/appearance/special-themes" replace />}
+          />
           <Route element={<PermissionRoute anyOf={[Permissions.VIEW_ERROR_LOGS, Permissions.MANAGE_ADMINS]} />}><Route path="/audit" element={<Audit />} /></Route>
           <Route element={<PermissionRoute anyOf={[Permissions.VIEW_ERROR_LOGS]} />}><Route path="/logs" element={<Logs />} /></Route>
           <Route element={<PermissionRoute anyOf={[Permissions.VIEW_SESSION_LOGS]} />}><Route path="/session" element={<SessionLogs />} /></Route>

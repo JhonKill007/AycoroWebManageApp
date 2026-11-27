@@ -17,7 +17,13 @@ const SpecialThemes = () => {
   const c = colors.colors;
   const { showToast } = useToast();
   const { can } = usePermissions();
-  const canManage = can(Permissions.MANAGE_SETTINGS);
+
+  const canView = can(Permissions.MANAGE_SPECIAL_THEMES_VIEW);
+  const canCreate =
+    canView && can(Permissions.MANAGE_SPECIAL_THEMES_CREATE);
+  const canEdit = canView && can(Permissions.MANAGE_SPECIAL_THEMES_EDIT);
+  const canActivate =
+    canView && can(Permissions.MANAGE_SPECIAL_THEMES_ACTIVATE);
 
   const [rows, setRows] = useState<SpecialThemeModel[]>([]);
   const [loading, setLoading] = useState(true);
@@ -32,6 +38,11 @@ const SpecialThemes = () => {
   const [formPriority, setFormPriority] = useState(1);
 
   const load = useCallback(async () => {
+    if (!canView) {
+      setRows([]);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const data = await specialThemeService.list();
@@ -49,7 +60,7 @@ const SpecialThemes = () => {
     } finally {
       setLoading(false);
     }
-  }, [showToast]);
+  }, [canView, showToast]);
 
   useEffect(() => {
     load();
@@ -60,8 +71,13 @@ const SpecialThemes = () => {
     [rows],
   );
 
+  const activeTheme = useMemo(
+    () => rows.find((r) => r.isEnabled) || null,
+    [rows],
+  );
+
   const openCreate = () => {
-    if (!canManage) return;
+    if (!canCreate) return;
     setEditing(null);
     const nextKey =
       SUPPORTED_SPECIAL_THEME_KEYS.find((k) => !registeredKeys.has(k)) ||
@@ -78,7 +94,7 @@ const SpecialThemes = () => {
   };
 
   const openEdit = (row: SpecialThemeModel) => {
-    if (!canManage) return;
+    if (!canEdit) return;
     setEditing(row);
     setFormKey(row.key);
     setFormName(row.name);
@@ -88,7 +104,7 @@ const SpecialThemes = () => {
   };
 
   const handleSave = async () => {
-    if (!canManage) return;
+    if (editing ? !canEdit : !canCreate) return;
     const name = formName.trim();
     if (!name) {
       showToast({
@@ -138,7 +154,7 @@ const SpecialThemes = () => {
   };
 
   const handleActivate = async (row: SpecialThemeModel) => {
-    if (!canManage) return;
+    if (!canActivate) return;
     const ok = window.confirm(
       `¿Activar el tema «${row.name}» para todos los dispositivos?\n\nLos usuarios seguirán pudiendo desactivarlo individualmente en Aspecto.`,
     );
@@ -168,7 +184,7 @@ const SpecialThemes = () => {
   };
 
   const handleDeactivate = async (row: SpecialThemeModel) => {
-    if (!canManage) return;
+    if (!canActivate) return;
     const ok = window.confirm(
       `¿Desactivar el tema «${row.name}» globalmente?\n\nDesaparecerá de la app hasta una nueva activación.`,
     );
@@ -197,6 +213,13 @@ const SpecialThemes = () => {
     }
   };
 
+  const cardStyle: CSSProperties = {
+    padding: 18,
+    borderRadius: 16,
+    background: c.card || (theme === "dark" ? "#1e293b" : "#fff"),
+    border: `1px solid ${theme === "dark" ? "#334155" : "#e2e8f0"}`,
+  };
+
   return (
     <div style={{ padding: 24, color: c.text }}>
       <div
@@ -210,13 +233,19 @@ const SpecialThemes = () => {
         }}
       >
         <div>
-          <h1 style={{ margin: 0, fontSize: 24 }}>Temas especiales</h1>
-          <p style={{ margin: "8px 0 0", color: c.textMuted || "#94a3b8", fontSize: 14 }}>
+          <h1 style={{ margin: 0, fontSize: 24 }}>🎇 Temas especiales</h1>
+          <p
+            style={{
+              margin: "8px 0 0",
+              color: c.textMuted || "#94a3b8",
+              fontSize: 14,
+            }}
+          >
             Solo los temas creados y activados aquí aparecen en Aycoro. Como
             máximo uno activo a la vez.
           </p>
         </div>
-        {canManage ? (
+        {canCreate ? (
           <button
             type="button"
             onClick={openCreate}
@@ -235,135 +264,225 @@ const SpecialThemes = () => {
         ) : null}
       </div>
 
-      {loading ? (
-        <div style={{ padding: 40, textAlign: "center", color: c.textMuted }}>
-          Cargando…
-        </div>
-      ) : rows.length === 0 ? (
-        <div
-          style={{
-            padding: 32,
-            borderRadius: 16,
-            background: c.card || (theme === "dark" ? "#1e293b" : "#fff"),
-            border: `1px solid ${theme === "dark" ? "#334155" : "#e2e8f0"}`,
-          }}
-        >
-          No hay temas registrados. Mientras no exista uno activo, la app no
-          mostrará decoraciones especiales.
-        </div>
-      ) : (
-        <div style={{ display: "grid", gap: 12 }}>
-          {rows.map((row) => (
-            <div
-              key={row.id}
-              style={{
-                padding: 18,
-                borderRadius: 16,
-                background: c.card || (theme === "dark" ? "#1e293b" : "#fff"),
-                border: `1px solid ${
-                  row.isEnabled
-                    ? "rgba(34,197,94,0.45)"
-                    : theme === "dark"
-                      ? "#334155"
-                      : "#e2e8f0"
-                }`,
-              }}
-            >
-              <div
+      {/* Tema activo */}
+      <section style={{ marginBottom: 20 }}>
+        <h2 style={{ margin: "0 0 10px", fontSize: 16 }}>Tema activo</h2>
+        {loading ? (
+          <div style={{ ...cardStyle, color: c.textMuted }}>Cargando…</div>
+        ) : activeTheme ? (
+          <div
+            style={{
+              ...cardStyle,
+              border: "1px solid rgba(34,197,94,0.45)",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <strong style={{ fontSize: 17 }}>{activeTheme.name}</strong>
+              <span
                 style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  gap: 16,
-                  flexWrap: "wrap",
+                  fontSize: 12,
+                  fontWeight: 700,
+                  padding: "3px 8px",
+                  borderRadius: 999,
+                  background: "rgba(34,197,94,0.15)",
+                  color: "#16a34a",
                 }}
               >
-                <div style={{ flex: 1, minWidth: 220 }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <strong style={{ fontSize: 17 }}>{row.name}</strong>
-                    <span
+                Activo
+              </span>
+            </div>
+            <div style={{ marginTop: 6, fontSize: 13, color: c.textMuted }}>
+              Identificador: <code>{activeTheme.key}</code>
+            </div>
+            {activeTheme.description ? (
+              <p style={{ margin: "8px 0 0", fontSize: 14, lineHeight: 1.45 }}>
+                {activeTheme.description}
+              </p>
+            ) : null}
+            <div
+              style={{
+                marginTop: 10,
+                fontSize: 12,
+                color: c.textMuted,
+                display: "flex",
+                gap: 16,
+                flexWrap: "wrap",
+              }}
+            >
+              <span>
+                Activación:{" "}
+                {activeTheme.activatedAt
+                  ? formatDate(activeTheme.activatedAt)
+                  : "—"}
+              </span>
+              <span>Prioridad: {activeTheme.priority}</span>
+            </div>
+            {canActivate ? (
+              <div style={{ marginTop: 12 }}>
+                <button
+                  type="button"
+                  disabled={busyId === activeTheme.id}
+                  onClick={() => handleDeactivate(activeTheme)}
+                  style={btnDanger(theme)}
+                >
+                  Desactivar
+                </button>
+              </div>
+            ) : null}
+          </div>
+        ) : (
+          <div style={{ ...cardStyle, color: c.textMuted }}>
+            No hay ningún tema especial activo actualmente.
+          </div>
+        )}
+      </section>
+
+      {/* Lista */}
+      <section>
+        <h2 style={{ margin: "0 0 10px", fontSize: 16 }}>Lista de temas</h2>
+        {loading ? (
+          <div style={{ padding: 40, textAlign: "center", color: c.textMuted }}>
+            Cargando…
+          </div>
+        ) : rows.length === 0 ? (
+          <div style={cardStyle}>
+            No hay temas registrados. Mientras no exista uno activo, la app no
+            mostrará decoraciones especiales.
+          </div>
+        ) : (
+          <div style={{ display: "grid", gap: 12 }}>
+            {rows.map((row) => (
+              <div
+                key={row.id}
+                style={{
+                  ...cardStyle,
+                  border: `1px solid ${
+                    row.isEnabled
+                      ? "rgba(34,197,94,0.45)"
+                      : theme === "dark"
+                        ? "#334155"
+                        : "#e2e8f0"
+                  }`,
+                }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    gap: 16,
+                    flexWrap: "wrap",
+                  }}
+                >
+                  <div style={{ flex: 1, minWidth: 220 }}>
+                    <div
+                      style={{ display: "flex", alignItems: "center", gap: 10 }}
+                    >
+                      <strong style={{ fontSize: 17 }}>{row.name}</strong>
+                      <span
+                        style={{
+                          fontSize: 12,
+                          fontWeight: 700,
+                          padding: "3px 8px",
+                          borderRadius: 999,
+                          background: row.isEnabled
+                            ? "rgba(34,197,94,0.15)"
+                            : "rgba(148,163,184,0.2)",
+                          color: row.isEnabled ? "#16a34a" : "#94a3b8",
+                        }}
+                      >
+                        {row.isEnabled ? "Activo" : "Inactivo"}
+                      </span>
+                    </div>
+                    <div
+                      style={{ marginTop: 6, fontSize: 13, color: c.textMuted }}
+                    >
+                      Identificador: <code>{row.key}</code>
+                    </div>
+                    {row.description ? (
+                      <p
+                        style={{
+                          margin: "8px 0 0",
+                          fontSize: 14,
+                          lineHeight: 1.45,
+                        }}
+                      >
+                        {row.description}
+                      </p>
+                    ) : null}
+                    <div
                       style={{
+                        marginTop: 10,
                         fontSize: 12,
-                        fontWeight: 700,
-                        padding: "3px 8px",
-                        borderRadius: 999,
-                        background: row.isEnabled
-                          ? "rgba(34,197,94,0.15)"
-                          : "rgba(148,163,184,0.2)",
-                        color: row.isEnabled ? "#16a34a" : "#94a3b8",
+                        color: c.textMuted,
+                        display: "flex",
+                        gap: 16,
+                        flexWrap: "wrap",
                       }}
                     >
-                      {row.isEnabled ? "Activo" : "Inactivo"}
-                    </span>
+                      <span>Creado: {formatDate(row.createDate)}</span>
+                      <span>
+                        Activación:{" "}
+                        {row.activatedAt ? formatDate(row.activatedAt) : "—"}
+                      </span>
+                      <span>Prioridad: {row.priority}</span>
+                    </div>
                   </div>
-                  <div style={{ marginTop: 6, fontSize: 13, color: c.textMuted }}>
-                    Identificador: <code>{row.key}</code>
-                  </div>
-                  {row.description ? (
-                    <p style={{ margin: "8px 0 0", fontSize: 14, lineHeight: 1.45 }}>
-                      {row.description}
-                    </p>
-                  ) : null}
-                  <div
-                    style={{
-                      marginTop: 10,
-                      fontSize: 12,
-                      color: c.textMuted,
-                      display: "flex",
-                      gap: 16,
-                      flexWrap: "wrap",
-                    }}
-                  >
-                    <span>Creado: {formatDate(row.createDate)}</span>
-                    <span>
-                      Activación:{" "}
-                      {row.activatedAt ? formatDate(row.activatedAt) : "—"}
-                    </span>
-                    <span>Prioridad: {row.priority}</span>
-                  </div>
-                </div>
-                {canManage ? (
-                  <div style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
-                    <button
-                      type="button"
-                      disabled={busyId === row.id}
-                      onClick={() => openEdit(row)}
-                      style={btnSecondary(theme)}
+                  {(canEdit || canActivate) && (
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: 8,
+                        alignItems: "flex-start",
+                        flexWrap: "wrap",
+                      }}
                     >
-                      Editar
-                    </button>
-                    {row.isEnabled ? (
-                      <button
-                        type="button"
-                        disabled={busyId === row.id}
-                        onClick={() => handleDeactivate(row)}
-                        style={btnDanger(theme)}
-                      >
-                        Desactivar
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        disabled={busyId === row.id}
-                        onClick={() => handleActivate(row)}
-                        style={btnPrimary(theme)}
-                      >
-                        Activar
-                      </button>
-                    )}
-                  </div>
-                ) : null}
+                      {canEdit ? (
+                        <button
+                          type="button"
+                          disabled={busyId === row.id}
+                          onClick={() => openEdit(row)}
+                          style={btnSecondary(theme)}
+                        >
+                          Editar
+                        </button>
+                      ) : null}
+                      {canActivate ? (
+                        row.isEnabled ? (
+                          <button
+                            type="button"
+                            disabled={busyId === row.id}
+                            onClick={() => handleDeactivate(row)}
+                            style={btnDanger(theme)}
+                          >
+                            Desactivar
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={busyId === row.id}
+                            onClick={() => handleActivate(row)}
+                            style={btnPrimary(theme)}
+                          >
+                            Activar
+                          </button>
+                        )
+                      ) : null}
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
-      )}
+            ))}
+          </div>
+        )}
+      </section>
 
       {showForm ? (
         <div
           style={{
             position: "fixed",
             inset: 0,
-            background: theme === "dark" ? "rgba(0,0,0,0.75)" : "rgba(15,23,42,0.45)",
+            background:
+              theme === "dark" ? "rgba(0,0,0,0.75)" : "rgba(15,23,42,0.45)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -404,7 +523,9 @@ const SpecialThemes = () => {
                 </select>
               </label>
             ) : (
-              <div style={{ marginBottom: 12, fontSize: 13, color: c.textMuted }}>
+              <div
+                style={{ marginBottom: 12, fontSize: 13, color: c.textMuted }}
+              >
                 Identificador: <code>{formKey}</code> (inmutable)
               </div>
             )}
@@ -435,7 +556,14 @@ const SpecialThemes = () => {
                 style={inputStyle(theme)}
               />
             </label>
-            <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 16 }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "flex-end",
+                gap: 8,
+                marginTop: 16,
+              }}
+            >
               <button
                 type="button"
                 onClick={() => setShowForm(false)}
