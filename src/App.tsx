@@ -30,3 +30,27 @@ export default function App() {
     </AppProviders>
   );
 }
+// const var ="
+// Hoy me desperté súper temprano para trabajar.
+
+// Pero mientras estaba frente a la computadora, algo me puso a pensar…
+
+// ¿Qué estoy haciendo?
+
+// Sé que estoy haciendo muchas cosas. Todos los días trabajo, desarrollo nuevas funciones, corrijo errores…
+
+// Pero ¿hacia dónde voy? ¿Qué es lo que realmente quiero conseguir? ¿Cuál es el norte?
+
+// No sé si alguna vez te ha pasado algo parecido.
+
+// Hola soy Jhon Mesa ceo y fundador de Aycoro, la primera red social de República Dominicana.
+
+// Y esta mañana me di cuenta que llevo mucho tiempo trabajando para que Aycoro crezca, pero necesito definir exactamente qué quiero alcanzar.
+
+// En el próximo vídeo voy a detallar las metas que propuse alcanzar con Aycoro antes de que se acabe el año.
+
+// Y si te interesa seguir de cerca lo que significa construir una red social desde República Dominicana, acompáñame en este proceso.
+
+// Sígueme y, si todavía no lo has hecho, descarga Aycoro. 
+// Tu apoyo significa mucho para este proyecto.
+// "

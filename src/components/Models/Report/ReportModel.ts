@@ -16,4 +16,18 @@ export class ReportModel {
   public Priority: string | undefined;
   public Content: string | undefined;
   public CreateDate: Date | undefined;
+  /** Historical motives archived during AT-25 uniqueness migration. */
+  public DedupHistory:
+    | Array<{
+        originalReportId?: string;
+        archivedAt?: Date | string;
+        archiveReason?: string;
+        type?: string;
+        priority?: string;
+        status?: number;
+        description?: string;
+        content?: string;
+        createDate?: Date | string;
+      }>
+    | undefined;
 }

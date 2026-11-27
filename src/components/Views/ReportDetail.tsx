@@ -297,6 +297,48 @@ const ReportDetail = () => {
             </div>
           </section>
 
+          {Array.isArray(report.DedupHistory) && report.DedupHistory.length > 0 ? (
+            <section style={panelStyle(c)}>
+              <div style={{ color: c.textMuted, fontSize: 12, fontWeight: 700 }}>
+                Motivos históricos archivados (AT-25)
+              </div>
+              <div style={{ marginTop: 6, color: c.textMuted, fontSize: 12, lineHeight: 1.4 }}>
+                Evidencia de denuncias duplicadas del mismo usuario sobre esta publicación.
+                El registro vivo conserva unicidad; estos motivos no se eliminaron.
+              </div>
+              <div style={{ marginTop: 12, display: "grid", gap: 10 }}>
+                {report.DedupHistory.map((entry, index) => {
+                  const archivedReason = REPORT_REASONS.find((item) => item.id === entry.type);
+                  return (
+                    <div
+                      key={entry.originalReportId || `${entry.type}-${index}`}
+                      style={{
+                        border: `1px solid ${c.border}`,
+                        borderRadius: 12,
+                        padding: 12,
+                        background: theme === "dark" ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.02)",
+                      }}
+                    >
+                      <div style={{ fontWeight: 800, color: archivedReason?.color || c.text }}>
+                        {archivedReason?.label || entry.type || "Motivo"}
+                      </div>
+                      {entry.description ? (
+                        <div style={{ marginTop: 4, color: c.text, fontSize: 13 }}>"{entry.description}"</div>
+                      ) : null}
+                      <div style={{ marginTop: 6, display: "flex", gap: 8, flexWrap: "wrap", fontSize: 12, color: c.textMuted }}>
+                        <span>{PRIORITY_LABEL[entry.priority || ""] || entry.priority}</span>
+                        <span>
+                          {entry.createDate ? new Date(entry.createDate).toLocaleString() : ""}
+                        </span>
+                        <span>id …{(entry.originalReportId || "").slice(-8)}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          ) : null}
+
           <PersonCard
             title="Reportado por"
             name={report.ReporterUser?.Name}

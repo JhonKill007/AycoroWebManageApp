@@ -4,6 +4,7 @@ import AccountAdmin from "../Views/AccountAdmin";
 import Analytics from "../Views/Analytics";
 import Audit from "../Views/Audit";
 import BlockedEmailDomains from "../Views/BlockedEmailDomains";
+import SpecialThemes from "../Views/SpecialThemes";
 import CaseDetails from "../Views/CaseDetails";
 import Dashboard from "../Views/Dashboard";
 import OnlineUsers from "../Views/OnlineUsers";
@@ -103,6 +104,7 @@ const DashboardRoutes = () => {
           <Route element={<PermissionRoute anyOf={[Permissions.MANAGE_SETTINGS, Permissions.MANAGE_ADMINS, Permissions.DANGER_ZONE, Permissions.VAULT_ACCESS]} allowSuperAdmin />}><Route path="/settings" element={<Settings />} /></Route>
           <Route element={<PermissionRoute anyOf={[Permissions.MANAGE_SETTINGS]} />}>
             <Route path="/security/blocked-email-domains" element={<BlockedEmailDomains />} />
+            <Route path="/special-themes" element={<SpecialThemes />} />
           </Route>
           <Route element={<PermissionRoute anyOf={[Permissions.VIEW_ERROR_LOGS, Permissions.MANAGE_ADMINS]} />}><Route path="/audit" element={<Audit />} /></Route>
           <Route element={<PermissionRoute anyOf={[Permissions.VIEW_ERROR_LOGS]} />}><Route path="/logs" element={<Logs />} /></Route>

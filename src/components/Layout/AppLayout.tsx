@@ -148,6 +148,14 @@ const NAV_ITEMS: any[] = [
         navigate: "/security/blocked-email-domains",
         permissions: [Permissions.MANAGE_SETTINGS],
       },
+      {
+        id: "special-themes",
+        label: "Temas especiales",
+        emoji: "🇩🇴",
+        badge: null,
+        navigate: "/special-themes",
+        permissions: [Permissions.MANAGE_SETTINGS],
+      },
     ],
   },
   {
