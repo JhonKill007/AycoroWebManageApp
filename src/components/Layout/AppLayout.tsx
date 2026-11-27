@@ -151,29 +151,6 @@ const NAV_ITEMS: any[] = [
     ],
   },
   {
-    section: "Configuraciones",
-    items: [
-      {
-        id: "appearance",
-        label: "Aspecto",
-        emoji: "🎨",
-        badge: null,
-        navigate: "/settings/appearance",
-        permissions: [Permissions.MANAGE_APPEARANCE_VIEW],
-        children: [
-          {
-            id: "special-themes",
-            label: "Temas especiales",
-            emoji: "🎇",
-            badge: null,
-            navigate: "/settings/appearance/special-themes",
-            permissions: [Permissions.MANAGE_SPECIAL_THEMES_VIEW],
-          },
-        ],
-      },
-    ],
-  },
-  {
     section: "Sistema",
     items: [
       {
@@ -182,7 +159,13 @@ const NAV_ITEMS: any[] = [
         emoji: "⚙️",
         badge: null,
         navigate: "/settings",
-        permissions: [Permissions.MANAGE_SETTINGS, Permissions.MANAGE_ADMINS, Permissions.DANGER_ZONE, Permissions.VAULT_ACCESS],
+        permissions: [
+          Permissions.MANAGE_SETTINGS,
+          Permissions.MANAGE_ADMINS,
+          Permissions.DANGER_ZONE,
+          Permissions.VAULT_ACCESS,
+          Permissions.MANAGE_APPEARANCE_VIEW,
+        ],
       },
       {
         id: "logs",

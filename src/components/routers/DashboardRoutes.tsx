@@ -3,9 +3,7 @@ import AppLayout from "../Layout/AppLayout";
 import AccountAdmin from "../Views/AccountAdmin";
 import Analytics from "../Views/Analytics";
 import Audit from "../Views/Audit";
-import Appearance from "../Views/Appearance";
 import BlockedEmailDomains from "../Views/BlockedEmailDomains";
-import SpecialThemes from "../Views/SpecialThemes";
 import CaseDetails from "../Views/CaseDetails";
 import Dashboard from "../Views/Dashboard";
 import OnlineUsers from "../Views/OnlineUsers";
@@ -102,15 +100,26 @@ const DashboardRoutes = () => {
           <Route element={<PermissionRoute anyOf={[Permissions.VIEW_COMMENTS]} />}>
             <Route path="/comments" element={<Comments />} />
           </Route>
-          <Route element={<PermissionRoute anyOf={[Permissions.MANAGE_SETTINGS, Permissions.MANAGE_ADMINS, Permissions.DANGER_ZONE, Permissions.VAULT_ACCESS]} allowSuperAdmin />}><Route path="/settings" element={<Settings />} /></Route>
+          <Route
+            element={
+              <PermissionRoute
+                anyOf={[
+                  Permissions.MANAGE_SETTINGS,
+                  Permissions.MANAGE_ADMINS,
+                  Permissions.DANGER_ZONE,
+                  Permissions.VAULT_ACCESS,
+                  Permissions.MANAGE_APPEARANCE_VIEW,
+                ]}
+                allowSuperAdmin
+              />
+            }
+          >
+            <Route path="/settings" element={<Settings />} />
+            <Route path="/settings/appearance/special-themes" element={<Settings />} />
+            <Route path="/settings/:section" element={<Settings />} />
+          </Route>
           <Route element={<PermissionRoute anyOf={[Permissions.MANAGE_SETTINGS]} />}>
             <Route path="/security/blocked-email-domains" element={<BlockedEmailDomains />} />
-          </Route>
-          <Route element={<PermissionRoute anyOf={[Permissions.MANAGE_APPEARANCE_VIEW]} />}>
-            <Route path="/settings/appearance" element={<Appearance />} />
-          </Route>
-          <Route element={<PermissionRoute anyOf={[Permissions.MANAGE_SPECIAL_THEMES_VIEW]} />}>
-            <Route path="/settings/appearance/special-themes" element={<SpecialThemes />} />
           </Route>
           <Route
             path="/special-themes"

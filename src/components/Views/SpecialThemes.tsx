@@ -1,4 +1,5 @@
 import { CSSProperties, useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Colors } from "../constants/Colors";
 import { Permissions } from "../constants/Permissions";
 import { useThemeContext } from "../context/ThemeContext";
@@ -11,7 +12,13 @@ import {
 import { formatDate } from "../Modules/Settings/Common/Utils";
 import specialThemeService from "../Services/SpecialTheme/SpecialThemeService";
 
-const SpecialThemes = () => {
+type SpecialThemesProps = {
+  /** When true, styles match Settings panel and show back link to Aspecto. */
+  embedded?: boolean;
+};
+
+const SpecialThemes = ({ embedded = false }: SpecialThemesProps) => {
+  const navigate = useNavigate();
   const { theme } = useThemeContext();
   const colors = theme === "dark" ? Colors.dark : Colors.light;
   const c = colors.colors;
@@ -221,7 +228,26 @@ const SpecialThemes = () => {
   };
 
   return (
-    <div style={{ padding: 24, color: c.text }}>
+    <div style={{ padding: embedded ? 0 : 24, color: c.text }}>
+      {embedded ? (
+        <button
+          type="button"
+          onClick={() => navigate("/settings/appearance")}
+          style={{
+            background: "transparent",
+            border: "none",
+            color: c.accent || "#6b73f0",
+            cursor: "pointer",
+            fontSize: 12,
+            fontWeight: 600,
+            padding: 0,
+            marginBottom: 12,
+            fontFamily: "inherit",
+          }}
+        >
+          ← Volver a Aspecto
+        </button>
+      ) : null}
       <div
         style={{
           display: "flex",
@@ -233,12 +259,14 @@ const SpecialThemes = () => {
         }}
       >
         <div>
-          <h1 style={{ margin: 0, fontSize: 24 }}>🎇 Temas especiales</h1>
+          <h1 style={{ margin: 0, fontSize: embedded ? 18 : 24, fontWeight: 800 }}>
+            🎇 Temas especiales
+          </h1>
           <p
             style={{
               margin: "8px 0 0",
               color: c.textMuted || "#94a3b8",
-              fontSize: 14,
+              fontSize: 13,
             }}
           >
             Solo los temas creados y activados aquí aparecen en Aycoro. Como

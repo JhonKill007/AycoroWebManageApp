@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useMemo } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Colors } from "../constants/Colors";
 import { Permission, Permissions } from "../constants/Permissions";
 import { useThemeContext } from "../context/ThemeContext";
@@ -8,14 +9,15 @@ import SecretsTab from "../Modules/Settings/Secrets/Components/SecretsTab";
 import SystemConfigurationTab from "../Modules/Settings/SystemConfiguration/Components/SystemConfigurationTab";
 import { ManagersTab } from "../Modules/Settings/Team/Components/ManagersTab";
 import VersionsTab from "../Modules/Settings/Version/Components/VersionsTab";
+import Appearance from "./Appearance";
+import SpecialThemes from "./SpecialThemes";
 
 type SettingsSection = {
   id: string;
   label: string;
   emoji: string;
+  path: string;
   permissions?: Permission[];
-  /** When true, Role.Type SUPERADMIN can see the section without listed permissions. */
-  superAdminOnly?: boolean;
   requireSuperAdmin?: boolean;
 };
 
@@ -24,48 +26,131 @@ const SECTIONS: SettingsSection[] = [
     id: "sistema",
     label: "Configuración del sistema",
     emoji: "🛠️",
+    path: "/settings/sistema",
     requireSuperAdmin: true,
   },
   {
     id: "secretos",
     label: "Secretos",
     emoji: "🔐",
+    path: "/settings/secretos",
     permissions: [Permissions.VAULT_ACCESS],
+  },
+  {
+    id: "aspecto",
+    label: "Aspecto",
+    emoji: "🎨",
+    path: "/settings/appearance",
+    permissions: [Permissions.MANAGE_APPEARANCE_VIEW],
   },
   {
     id: "manager",
     label: "Manager",
     emoji: "👮",
+    path: "/settings/manager",
     permissions: [Permissions.MANAGE_ADMINS],
   },
   {
     id: "roles",
     label: "Roles",
     emoji: "🎭",
+    path: "/settings/roles",
     permissions: [Permissions.MANAGE_ADMINS],
   },
   {
     id: "versiones",
     label: "Versiones",
     emoji: "🚀",
+    path: "/settings/versiones",
     permissions: [Permissions.MANAGE_SETTINGS],
   },
 ];
 
+const resolveSectionId = (pathname: string): string | null => {
+  if (
+    pathname === "/settings/appearance" ||
+    pathname.startsWith("/settings/appearance/")
+  ) {
+    return "aspecto";
+  }
+  const match = SECTIONS.find(
+    (section) =>
+      pathname === section.path || pathname.startsWith(`${section.path}/`),
+  );
+  return match?.id ?? null;
+};
+
 const Settings = () => {
   const { theme } = useThemeContext();
-  const { canAny, isSuperAdmin } = usePermissions();
+  const { can, canAny, isSuperAdmin, permissions } = usePermissions();
+  const location = useLocation();
+  const navigate = useNavigate();
   const colors = theme === "dark" ? Colors.dark : Colors.light;
   const c = colors.colors;
-  const visibleSections = SECTIONS.filter((section) => {
-    if (section.requireSuperAdmin) return isSuperAdmin;
-    return canAny(...(section.permissions || []));
-  });
-  const [activeSection, setActiveSection] = useState(
-    () => visibleSections[0]?.id || "versiones",
+
+  const visibleSections = useMemo(
+    () =>
+      SECTIONS.filter((section) => {
+        if (section.requireSuperAdmin) return isSuperAdmin;
+        return canAny(...(section.permissions || []));
+      }),
+    // permissions/isSuperAdmin drive visibility; canAny is stable in behavior
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [permissions, isSuperAdmin],
   );
 
+  const activeSection = resolveSectionId(location.pathname);
+  const onSpecialThemes =
+    location.pathname === "/settings/appearance/special-themes" ||
+    location.pathname.startsWith("/settings/appearance/special-themes/");
+
+  useEffect(() => {
+    if (visibleSections.length === 0) return;
+    const known = resolveSectionId(location.pathname);
+    const allowed =
+      known && visibleSections.some((section) => section.id === known);
+    if (location.pathname === "/settings" || !allowed) {
+      navigate(visibleSections[0].path, { replace: true });
+    }
+  }, [location.pathname, navigate, visibleSections]);
+
   const renderPanel = () => {
+    if (activeSection === "aspecto") {
+      if (onSpecialThemes) {
+        if (!can(Permissions.MANAGE_SPECIAL_THEMES_VIEW)) {
+          return (
+            <div style={{ color: c.textMuted, fontSize: 13 }}>
+              No tienes permiso para consultar Temas especiales.{" "}
+              <button
+                type="button"
+                onClick={() => navigate("/settings/appearance")}
+                style={{
+                  background: "none",
+                  border: "none",
+                  color: c.accent,
+                  cursor: "pointer",
+                  fontWeight: 600,
+                  fontFamily: "inherit",
+                  padding: 0,
+                }}
+              >
+                Volver a Aspecto
+              </button>
+            </div>
+          );
+        }
+        return <SpecialThemes embedded />;
+      }
+      if (!can(Permissions.MANAGE_APPEARANCE_VIEW)) {
+        return (
+          <div style={{ color: c.textMuted, fontSize: 13 }}>
+            No tienes permiso para acceder a Aspecto.
+          </div>
+        );
+      }
+      return <Appearance embedded />;
+    }
+
     switch (activeSection) {
       case "manager":
         return <ManagersTab c={c} theme={theme} />;
@@ -104,6 +189,11 @@ const Settings = () => {
           background: ${c.accentMedium};
           border-color: ${c.accent}33;
         }
+        @media (max-width: 768px) {
+          .settings-responsive-layout {
+            grid-template-columns: 1fr !important;
+          }
+        }
       `}</style>
       <main
         style={{
@@ -127,12 +217,19 @@ const Settings = () => {
             boxShadow: "0 4px 24px rgba(107,115,240,0.09)",
           }}
         >
-          <div style={{ fontSize: "18px", fontWeight: "800", color: c.text, marginBottom: "5px" }}>
+          <div
+            style={{
+              fontSize: "18px",
+              fontWeight: "800",
+              color: c.text,
+              marginBottom: "5px",
+            }}
+          >
             ⚙️ Configuración
           </div>
           <div style={{ fontSize: "13px", color: c.textMuted, lineHeight: 1.5 }}>
-            Solo se muestran ajustes disponibles para tu rol: managers, roles,
-            versiones, secretos y configuración del sistema.
+            Solo se muestran ajustes disponibles para tu rol: secretos, aspecto,
+            managers, roles, versiones y configuración del sistema.
           </div>
         </div>
         <div
@@ -161,7 +258,7 @@ const Settings = () => {
                 <div
                   key={section.id}
                   className={`section-nav-item${isActive ? " active" : ""}`}
-                  onClick={() => setActiveSection(section.id)}
+                  onClick={() => navigate(section.path)}
                 >
                   <span style={{ fontSize: "16px" }}>{section.emoji}</span>
                   <span

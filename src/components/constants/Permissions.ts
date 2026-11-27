@@ -64,7 +64,7 @@ export const getDefaultAllowedRoute = (granted: string[] | undefined) => {
     [Permissions.DANGER_ZONE, "/settings"],
     [Permissions.VAULT_ACCESS, "/settings"],
     [Permissions.MANAGE_APPEARANCE_VIEW, "/settings/appearance"],
-    [Permissions.MANAGE_SPECIAL_THEMES_VIEW, "/settings/appearance/special-themes"],
+    [Permissions.MANAGE_SPECIAL_THEMES_VIEW, "/settings/appearance"],
     [Permissions.VIEW_ERROR_LOGS, "/logs"],
     [Permissions.VIEW_SESSION_LOGS, "/session"],
   ];

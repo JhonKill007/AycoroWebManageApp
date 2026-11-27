@@ -16,8 +16,13 @@ const MODULES = [
   },
 ] as const;
 
-/** Contenedor de configuraciones visuales bajo Configuraciones → Aspecto. */
-const Appearance = () => {
+type AppearanceProps = {
+  /** When true, styles match Settings panel (no outer page padding). */
+  embedded?: boolean;
+};
+
+/** Lista de configuraciones visuales dentro de Configuración → Aspecto. */
+const Appearance = ({ embedded = false }: AppearanceProps) => {
   const navigate = useNavigate();
   const { theme } = useThemeContext();
   const colors = theme === "dark" ? Colors.dark : Colors.light;
@@ -27,34 +32,38 @@ const Appearance = () => {
   const visible = MODULES.filter((m) => can(m.permission));
 
   return (
-    <div style={{ padding: 24, color: c.text }}>
-      <h1 style={{ margin: 0, fontSize: 24 }}>🎨 Aspecto</h1>
+    <div style={{ padding: embedded ? 0 : 24, color: c.text }}>
+      <div style={{ fontSize: 18, fontWeight: 800, marginBottom: 6 }}>
+        🎨 Aspecto
+      </div>
       <p
         style={{
-          margin: "8px 0 20px",
+          margin: "0 0 18px",
           color: c.textMuted || "#94a3b8",
-          fontSize: 14,
+          fontSize: 13,
+          lineHeight: 1.5,
         }}
       >
-        Configuraciones visuales administradas desde Manage. Aquí se agrupan
-        los módulos de aspecto sin mezclarlos con el resto del sistema.
+        Configuraciones visuales administradas desde Manage. Selecciona un
+        módulo para administrarlo.
       </p>
 
       {visible.length === 0 ? (
         <div
           style={{
-            padding: 24,
-            borderRadius: 16,
-            background: c.card || (theme === "dark" ? "#1e293b" : "#fff"),
-            border: `1px solid ${theme === "dark" ? "#334155" : "#e2e8f0"}`,
+            padding: 18,
+            borderRadius: 14,
+            background: theme === "dark" ? c.accentSoft : "#f8fafc",
+            border: `1px solid ${c.border}`,
             color: c.textMuted,
+            fontSize: 13,
           }}
         >
           No tienes permisos para consultar módulos de aspecto. Solicita acceso
           a Temas especiales u otros módulos visuales.
         </div>
       ) : (
-        <div style={{ display: "grid", gap: 12 }}>
+        <div style={{ display: "grid", gap: 10 }}>
           {visible.map((mod) => (
             <button
               key={mod.id}
@@ -62,28 +71,52 @@ const Appearance = () => {
               onClick={() => navigate(mod.path)}
               style={{
                 textAlign: "left",
-                padding: 18,
-                borderRadius: 16,
-                background: c.card || (theme === "dark" ? "#1e293b" : "#fff"),
-                border: `1px solid ${theme === "dark" ? "#334155" : "#e2e8f0"}`,
+                display: "flex",
+                alignItems: "center",
+                gap: 14,
+                padding: "14px 16px",
+                borderRadius: 14,
+                background: theme === "dark" ? c.accentSoft : "#f8fafc",
+                border: `1.5px solid ${c.border}`,
                 cursor: "pointer",
                 color: "inherit",
+                fontFamily: "inherit",
               }}
             >
-              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <span style={{ fontSize: 22 }}>{mod.emoji}</span>
-                <strong style={{ fontSize: 16 }}>{mod.title}</strong>
-              </div>
-              <p
+              <span style={{ fontSize: 22, flexShrink: 0 }}>{mod.emoji}</span>
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <span
+                  style={{
+                    display: "block",
+                    fontSize: 14,
+                    fontWeight: 700,
+                    color: c.text,
+                  }}
+                >
+                  {mod.title}
+                </span>
+                <span
+                  style={{
+                    display: "block",
+                    marginTop: 4,
+                    fontSize: 12,
+                    color: c.textMuted,
+                    lineHeight: 1.45,
+                  }}
+                >
+                  {mod.description}
+                </span>
+              </span>
+              <span
                 style={{
-                  margin: "8px 0 0",
-                  fontSize: 13,
+                  fontSize: 18,
                   color: c.textMuted,
-                  lineHeight: 1.45,
+                  flexShrink: 0,
                 }}
+                aria-hidden
               >
-                {mod.description}
-              </p>
+                ›
+              </span>
             </button>
           ))}
         </div>
