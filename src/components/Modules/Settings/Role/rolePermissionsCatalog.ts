@@ -134,6 +134,42 @@ export const ROLE_PERMISSIONS_CATALOG: RolePermissionItem[] = [
     description: "Activar o desactivar el tema especial global (máximo uno activo)",
   },
   {
+    id: "p30",
+    group: "Stickers",
+    label: "Ver catálogo de stickers",
+    description: "Consultar borradores, publicados, retirados y bloqueados",
+  },
+  {
+    id: "p31",
+    group: "Stickers",
+    label: "Crear stickers",
+    description: "Crear borrador y subir el primer archivo",
+  },
+  {
+    id: "p32",
+    group: "Stickers",
+    label: "Editar stickers",
+    description: "Editar metadata, packs, orden y reemplazar archivo de un borrador",
+  },
+  {
+    id: "p33",
+    group: "Stickers",
+    label: "Publicar stickers",
+    description: "Publicar sticker, pack o categoría ya validados",
+  },
+  {
+    id: "p34",
+    group: "Stickers",
+    label: "Retirar stickers",
+    description: "Retirar sticker, pack o categoría del catálogo",
+  },
+  {
+    id: "p35",
+    group: "Stickers",
+    label: "Bloquear stickers",
+    description: "Bloquear y desbloquear por moderación",
+  },
+  {
     id: "p12",
     group: "Sistema",
     label: "Cambiar configuración",

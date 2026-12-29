@@ -22,6 +22,7 @@ import Stories from "../Views/Stories";
 import StoryDetail from "../Views/StoryDetail";
 import Audios from "../Views/Audios";
 import Comments from "../Views/Comments";
+import Stickers from "../Views/Stickers";
 import Trends from "../Views/Trends";
 import Suspenciones from "../Views/Suspenciones";
 import UserDetail from "../Views/UserDetail";
@@ -99,6 +100,9 @@ const DashboardRoutes = () => {
           </Route>
           <Route element={<PermissionRoute anyOf={[Permissions.VIEW_COMMENTS]} />}>
             <Route path="/comments" element={<Comments />} />
+          </Route>
+          <Route element={<PermissionRoute anyOf={[Permissions.MANAGE_STICKERS_VIEW]} />}>
+            <Route path="/stickers" element={<Stickers />} />
           </Route>
           <Route
             element={

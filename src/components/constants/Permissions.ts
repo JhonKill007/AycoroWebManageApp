@@ -34,6 +34,18 @@ export const Permissions = Object.freeze({
   MANAGE_SPECIAL_THEMES_EDIT: "p28",
   /** Activar o desactivar el tema especial global. */
   MANAGE_SPECIAL_THEMES_ACTIVATE: "p29",
+  /** Ver catálogo admin de stickers, incluidos borradores. */
+  MANAGE_STICKERS_VIEW: "p30",
+  /** Crear borrador y subir el primer archivo. */
+  MANAGE_STICKERS_CREATE: "p31",
+  /** Editar metadata, orden, packs y reemplazar archivo de borrador. */
+  MANAGE_STICKERS_EDIT: "p32",
+  /** Publicar sticker, pack o categoría. */
+  MANAGE_STICKERS_PUBLISH: "p33",
+  /** Retirar sticker, pack o categoría del catálogo. */
+  MANAGE_STICKERS_WITHDRAW: "p34",
+  /** Bloquear y desbloquear sticker por moderación. */
+  MANAGE_STICKERS_BLOCK: "p35",
 });
 
 export type Permission = (typeof Permissions)[keyof typeof Permissions];
@@ -65,6 +77,7 @@ export const getDefaultAllowedRoute = (granted: string[] | undefined) => {
     [Permissions.VAULT_ACCESS, "/settings"],
     [Permissions.MANAGE_APPEARANCE_VIEW, "/settings/appearance"],
     [Permissions.MANAGE_SPECIAL_THEMES_VIEW, "/settings/appearance"],
+    [Permissions.MANAGE_STICKERS_VIEW, "/stickers"],
     [Permissions.VIEW_ERROR_LOGS, "/logs"],
     [Permissions.VIEW_SESSION_LOGS, "/session"],
   ];

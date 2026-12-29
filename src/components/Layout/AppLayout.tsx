@@ -113,6 +113,14 @@ const NAV_ITEMS: any[] = [
         permissions: [Permissions.VIEW_COMMENTS],
       },
       {
+        id: "stickers",
+        label: "Stickers",
+        emoji: "💟",
+        badge: null,
+        navigate: "/stickers",
+        permissions: [Permissions.MANAGE_STICKERS_VIEW],
+      },
+      {
         id: "suspenciones",
         label: "Suspensiones",
         emoji: "⛔",
